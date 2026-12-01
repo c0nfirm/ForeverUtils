@@ -114,3 +114,10 @@ bagSetting:SetValueChangedCallback(function(_, value)
 end)
 
 Settings.RegisterAddOnCategory(category)
+
+----- Slash Commands -----
+SLASH_FOREVERRELOAD1 = "/rl"
+
+SlashCmdList["FOREVERRELOAD"] = function()
+    ReloadUI()
+end

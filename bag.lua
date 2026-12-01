@@ -123,13 +123,13 @@ local combinedFrame = ContainerFrameCombinedBags
 if combinedFrame then
     MakeBagMove(combinedFrame, "CombinedBag")
     combinedFrame:HookScript("OnShow", function()
-        if module.Enabled then
+        if module.Enabled and not InCombatLockdown() then
             OpenBag(5)
         end
     end)
 
     combinedFrame:HookScript("OnHide", function()
-        if module.Enabled then
+        if module.Enabled and not InCombatLockdown() then
             CloseBag(5)
             CloseBag(KEYRING_CONTAINER)
         end

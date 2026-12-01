@@ -13,3 +13,6 @@
       --> currently only for "Combined Bag's"
       --> menue toggle for "Bag sync" currently not working
 3.1   bugfix in BagSync (menue module toggle)
+3.2   added /rl for interface reloads
+      bugfix in BagSync (UI-Taint which blocks using itens in your bag)
+      --> reagent bag won't open with normal bag's anymore while in combat
