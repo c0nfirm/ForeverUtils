@@ -66,6 +66,11 @@ addon.Modules.ItemCount.CountItemInBags = CountItemInBags
 local function CountItemInBank(itemID)
     local cache = ForeverUtillsDB.ItemCountBankCache[characterKey]
 
+    if type(cache) ~= "table" then
+        cache = {}
+        ForeverUtillsDB.ItemCountBankCache[characterKey] = cache
+    end
+
     if not BankFrame:IsShown() then
         return cache[itemID] or 0
     end

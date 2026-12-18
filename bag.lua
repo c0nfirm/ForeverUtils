@@ -4,6 +4,9 @@ local module = addon.Modules.Bag
 local RestoreCombPos
 local RestoreRegPos
 local RestoreKeyPos
+local bagBindingOwner = CreateFrame("Frame")
+local activeBindings = {}
+local lastBagBindingState = nil
 
 module.Enabled = ForeverUtillsDB.BagEnabled
 
@@ -11,13 +14,73 @@ module.Enabled = ForeverUtillsDB.BagEnabled
 ForeverUtillsDB.BagWindowPos = ForeverUtillsDB.BagWindowPos or {}
 ForeverUtillsDB.BagWindowLock = ForeverUtillsDB.BagWindowLock or {}
 
+--- catch dynamic bag keybinds ---
+local function UpdateBagBindings()
+    local keys = {GetBindingKey("TOGGLEBACKPACK")}
+    table.sort(keys)
+    
+    local bindingState = table.concat(keys, " ")
+    if bindingState == lastBagBindingState then
+        return
+    end
+
+    if InCombatLockdown() then
+        return
+    end
+
+    lastBagBindingState = bindingState
+
+    ClearOverrideBindings(bagBindingOwner)
+    wipe(activeBindings)
+
+    for _, key in ipairs(keys) do
+        SetOverrideBinding(
+            bagBindingOwner,
+            false,
+            key,
+            "OPENALLBAGS"
+        )
+        activeBindings[key] = true
+    end
+end
+
+--- Module toggle ---
 function module.Enable()
     module.Enabled = true
+    UpdateBagBindings()
 end
 function module.Disable()
     module.Enabled = false
+
+    if not InCombatLockdown() then
+        ClearOverrideBindings(bagBindingOwner)
+        wipe(activeBindings)
+        lastBagBindingState = nil
+    end
 end
 
+--- bindings changed by Player ---
+bagBindingOwner:RegisterEvent("UPDATE_BINDINGS")
+bagBindingOwner:RegisterEvent("PLAYER_REGEN_ENABLED")
+bagBindingOwner:SetScript("OnEvent", function(self, event)
+    if InCombatLockdown() then
+        return
+    end
+    if module.Enabled then
+        UpdateBagBindings()
+    else
+        ClearOverrideBindings(bagBindingOwner)
+        wipe(activeBindings)
+        lastBagBindingState = nil
+    end
+end)
+
+--- init binding setup ---
+if module.Enabled then
+    UpdateBagBindings()
+end
+
+--- Moveable bags ---
 local function MakeBagMove (frame, storageKey)
     if not frame then
         return
@@ -122,18 +185,6 @@ end
 local combinedFrame = ContainerFrameCombinedBags
 if combinedFrame then
     MakeBagMove(combinedFrame, "CombinedBag")
-    combinedFrame:HookScript("OnShow", function()
-        if module.Enabled and not InCombatLockdown() then
-            OpenBag(5)
-        end
-    end)
-
-    combinedFrame:HookScript("OnHide", function()
-        if module.Enabled and not InCombatLockdown() then
-            CloseBag(5)
-            CloseBag(KEYRING_CONTAINER)
-        end
-    end)
 end
 
 local regFrame = ContainerFrame6
