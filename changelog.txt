@@ -16,3 +16,5 @@
 3.2   added /rl for interface reloads
       bugfix in BagSync (UI-Taint which blocks using itens in your bag)
       --> reagent bag won't open with normal bag's anymore while in combat
+3.2.1 ItemCount -> fixed a little error with new character's who never used a bank yet
+      BagSync -> changed the "sync method" to hopefully eliminate UI-Taint
